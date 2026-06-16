@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Mesa de Partes – FMAVN</title>
+<style>
+:root{--az1:#1B3A5C;--az2:#2E75B6;--gold:#C8A84B;--gl:#e8d08a;--bg:#F0F4F8;--card:#fff;--tx:#1a2535;--mu:#5a6a7e;--bo:#dce6f1;--alt:#EEF3F8;--green:#27ae60;--red:#e74c3c;--orange:#e67e22;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Arial Narrow',Arial,sans-serif;background:var(--bg);color:var(--tx);}
+
+/* HEADER */
+header{background:var(--az1);height:54px;display:flex;align-items:center;padding:0 20px;gap:12px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+.logo{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--gold);}
+header h1{font-size:13px;font-weight:700;color:#fff;line-height:1.2;}
+header h1 span{display:block;font-size:9px;color:var(--gl);font-weight:400;letter-spacing:.5px;text-transform:uppercase;}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.hdr-user{font-size:11px;color:rgba(255,255,255,.7);}
+.btn-logout{border:1px solid rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.7);border-radius:5px;padding:4px 10px;font-size:10.5px;cursor:pointer;font-family:inherit;}
+.btn-logout:hover{background:rgba(255,255,255,.1);}
+.badge-alert{background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700;margin-left:4px;}
+
+/* NAV */
+nav{background:var(--az1);padding:0 20px;display:flex;gap:2px;border-top:1px solid rgba(255,255,255,.08);}
+.nav-tab{padding:8px 16px;font-size:11px;font-weight:700;color:rgba(255,255,255,.5);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;}
+.nav-tab:hover{color:rgba(255,255,255,.8);}
+.nav-tab.active{color:#fff;border-bottom-color:var(--gold);}
+
+/* MAIN */
+.main{padding:18px 20px;max-width:1300px;margin:0 auto;}
+.section{display:none;}.section.active{display:block;}
+
+/* DASHBOARD */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
+.stat{background:var(--card);border-radius:10px;padding:14px 18px;box-shadow:0 2px 8px rgba(27,58,92,.08);border-left:3px solid var(--bo);display:flex;flex-direction:column;gap:4px;}
+.stat.urgente{border-left-color:var(--red);background:#fff8f8;}
+.stat.pendiente{border-left-color:var(--orange);}
+.stat.ok{border-left-color:var(--green);}
+.stat-num{font-size:30px;font-weight:700;color:var(--az1);}
+.stat-label{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.panel{background:var(--card);border-radius:10px;padding:16px;box-shadow:0 2px 8px rgba(27,58,92,.08);}
+.panel-title{font-size:11px;font-weight:700;color:var(--az1);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.btn-ver{font-size:10px;color:var(--az2);cursor:pointer;font-weight:400;text-decoration:underline;}
+.item-row{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--bo);}
+.item-row:last-child{border-bottom:none;}
+.item-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.dot-urgente{background:var(--red);}.dot-normal{background:var(--az2);}
+.item-info{flex:1;}
+.item-num{font-size:10px;color:var(--mu);font-family:monospace;}
+.item-asunto{font-size:12px;color:var(--tx);font-weight:600;}
+.item-sub{font-size:10.5px;color:var(--mu);}
+.estado-tag{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap;}
+.tag-rec{background:#e3f2fd;color:#1565c0;}
+.tag-proc{background:#fff3e0;color:#e65100;}
+.tag-aten{background:#e8f5e9;color:#2e7d32;}
+.tag-arch{background:var(--alt);color:var(--mu);}
+.tag-pend{background:#fce4ec;color:#c62828;}
+.tag-leido{background:#fff3e0;color:#e65100;}
+.tag-borr{background:var(--alt);color:var(--mu);}
+.tag-env{background:#e8f5e9;color:#2e7d32;}
+.urg-tag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;}
+.urg-urgente{background:#fce4ec;color:#c62828;}
+.urg-normal{background:var(--alt);color:var(--mu);}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:flex-end;}
+.tb-group{display:flex;flex-direction:column;gap:3px;}
+.tb-group label{font-size:9.5px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;}
+.tb-group input,.tb-group select{border:1.5px solid var(--bo);border-radius:6px;padding:6px 10px;font-size:12px;font-family:inherit;outline:none;}
+.tb-group input:focus,.tb-group select:focus{border-color:var(--az2);}
+.btn-nuevo{background:var(--az1);color:#fff;border:none;border-radius:6px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;margin-left:auto;}
+.btn-nuevo:hover{background:var(--az2);}
+
+/* TABLA */
+.tbl-wrap{background:var(--card);border-radius:10px;box-shadow:0 2px 8px rgba(27,58,92,.08);overflow:hidden;}
+.tbl-scroll{overflow-x:auto;max-height:65vh;overflow-y:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead{position:sticky;top:0;z-index:5;}
+thead th{background:var(--az1);color:#fff;padding:9px 12px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--bo);cursor:pointer;transition:background .1s;}
+tbody tr:hover{background:#f0f5fc;}
+td{padding:8px 12px;vertical-align:middle;}
+td.mono{font-family:monospace;font-size:11px;color:var(--az2);font-weight:700;}
+td.asunto{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tbl-footer{padding:8px 16px;background:var(--alt);font-size:11px;color:var(--mu);border-top:1px solid var(--bo);}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(10,20,40,.55);z-index:1000;align-items:center;justify-content:center;padding:16px;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border-radius:12px;width:min(620px,95vw);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,.28);}
+.modal-hdr{background:var(--az1);border-radius:12px 12px 0 0;padding:14px 18px;display:flex;align-items:center;gap:8px;}
+.modal-hdr h3{color:#fff;font-size:13px;font-weight:700;flex:1;}
+.btn-close{background:rgba(255,255,255,.12);border:none;color:#fff;border-radius:5px;padding:3px 9px;cursor:pointer;font-size:13px;}
+.modal-body{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field.full{grid-column:span 2;}
+.field label{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;}
+.field input,.field select,.field textarea{border:1.5px solid var(--bo);border-radius:6px;padding:7px 10px;font-size:12.5px;font-family:inherit;outline:none;width:100%;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--az2);}
+.field textarea{min-height:80px;resize:vertical;}
+.field-val{background:var(--alt);border-radius:6px;padding:7px 10px;font-size:12.5px;}
+.modal-footer{padding:12px 18px;border-top:1px solid var(--bo);display:flex;gap:8px;justify-content:flex-end;flex-shrink:0;}
+.btn{border-radius:6px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;border:none;font-family:inherit;}
+.btn-pri{background:var(--az1);color:#fff;}.btn-pri:hover{background:var(--az2);}
+.btn-suc{background:var(--green);color:#fff;}.btn-suc:hover{background:#1e8449;}
+.btn-dan{background:var(--red);color:#fff;}.btn-dan:hover{background:#c0392b;}
+.btn-sec{background:var(--alt);color:var(--mu);border:1px solid var(--bo);}.btn-sec:hover{border-color:var(--az2);}
+.urgente-check{display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;}
+.section-sep{font-size:10px;font-weight:700;color:var(--az1);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--bo);padding-bottom:5px;grid-column:span 2;}
+.plantilla-preview{background:var(--alt);border-radius:6px;padding:12px;font-size:12px;line-height:1.7;white-space:pre-wrap;max-height:200px;overflow-y:auto;border:1px solid var(--bo);}
+
+@media(max-width:640px){
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .row2{grid-template-columns:1fr;}
+  .field-row{grid-template-columns:1fr;}
+  .field.full{grid-column:span 1;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">AM</div>
+  <h1>Mesa de Partes Digital <span>UE Ave María – FMAVN · 2026</span></h1>
+  <div class="hdr-r">
+    <span class="hdr-user">&#128100; {{ nombre }}</span>
+    <a href="/logout"><button class="btn-logout">Salir</button></a>
+  </div>
+</header>
+<nav>
+  <div class="nav-tab active" onclick="goTab('dashboard')">&#128200; Inicio</div>
+  <div class="nav-tab" onclick="goTab('mesa')">&#128229; Mesa de Partes</div>
+  <div class="nav-tab" onclick="goTab('correspondencia')">&#128394; Correspondencia</div>
+  <div class="nav-tab" onclick="goTab('mensajes')">&#128172; Mensajes <span class="badge-alert" id="badgeMsg" style="display:none">0</span></div>
+  <div class="nav-tab" onclick="goTab('plantillas')">&#128196; Plantillas</div>
+</nav>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="sec-dashboard" class="section active">
+  <div class="stats-row" id="statsRow"></div>
+  <div class="row2">
+    <div class="panel">
+      <div class="panel-title">Últimos documentos recibidos <span class="btn-ver" onclick="goTab('mesa')">Ver todos</span></div>
+      <div id="listMP"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Mensajes pendientes <span class="btn-ver" onclick="goTab('mensajes')">Ver todos</span></div>
+      <div id="listMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MESA DE PARTES -->
+<div id="sec-mesa" class="section">
+  <div class="toolbar">
+    <div class="tb-group"><label>Buscar</label><input type="text" id="mpBuscar" placeholder="Número, remitente, asunto..." oninput="loadMesa()"></div>
+    <div class="tb-group"><label>Estado</label>
+      <select id="mpEstado" onchange="loadMesa()">
+        <option value="">Todos</option>
+        <option>Recibido</option><option>En proceso</option><option>Atendido</option><option>Archivado</option>
+      </select>
+    </div>
+    <div class="tb-group"><label>Urgencia</label>
+      <select id="mpUrgencia" onchange="loadMesa()">
+        <option value="">Todas</option><option>Normal</option><option>Urgente</option>
+      </select>
+    </div>
+    <button class="btn-nuevo" onclick="openMesaForm()">+ Nuevo documento</button>
+  </div>
+  <div class="tbl-wrap">
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr>
+          <th>Número</th><th>Fecha</th><th>Remitente</th><th>Tipo</th><th>Asunto</th>
+          <th>Destinatario</th><th>Urgencia</th><th>Estado</th>
+        </tr></thead>
+        <tbody id="mesaBody"></tbody>
+      </table>
+    </div>
+    <div class="tbl-footer" id="mesaFooter"></div>
+  </div>
+</div>
+
+<!-- CORRESPONDENCIA -->
+<div id="sec-correspondencia" class="section">
+  <div class="toolbar">
+    <div class="tb-group"><label>Buscar</label><input type="text" id="csBuscar" placeholder="Número, destinatario, asunto..." oninput="loadCorr()"></div>
+    <div class="tb-group"><label>Estado</label>
+      <select id="csEstado" onchange="loadCorr()">
+        <option value="">Todos</option><option>Borrador</option><option>Enviado</option><option>Confirmado</option>
+      </select>
+    </div>
+    <button class="btn-nuevo" onclick="openCorrForm()">+ Nueva correspondencia</button>
+  </div>
+  <div class="tbl-wrap">
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr>
+          <th>Número</th><th>Fecha</th><th>Destinatario</th><th>Tipo</th><th>Asunto</th><th>Medio</th><th>Estado</th>
+        </tr></thead>
+        <tbody id="corrBody"></tbody>
+      </table>
+    </div>
+    <div class="tbl-footer" id="corrFooter"></div>
+  </div>
+</div>
+
+<!-- MENSAJES -->
+<div id="sec-mensajes" class="section">
+  <div class="toolbar">
+    <div class="tb-group"><label>Estado</label>
+      <select id="msgEstado" onchange="loadMensajes()">
+        <option value="">Todos</option><option>Pendiente</option><option>Leído</option><option>Atendido</option>
+      </select>
+    </div>
+    <div class="tb-group"><label>Para</label>
+      <select id="msgPara" onchange="loadMensajes()">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <button class="btn-nuevo" onclick="openMsgForm()">+ Nuevo mensaje</button>
+  </div>
+  <div class="tbl-wrap">
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr>
+          <th>Fecha/Hora</th><th>De</th><th>Para</th><th>Asunto</th><th>Urgencia</th><th>Estado</th><th>Acciones</th>
+        </tr></thead>
+        <tbody id="msgBody"></tbody>
+      </table>
+    </div>
+    <div class="tbl-footer" id="msgFooter"></div>
+  </div>
+</div>
+
+<!-- PLANTILLAS -->
+<div id="sec-plantillas" class="section">
+  <div id="plantillasList"></div>
+</div>
+
+</div><!-- /main -->
+
+<!-- MODALES -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalBox">
+    <div class="modal-hdr">
+      <h3 id="modalTitle">Modal</h3>
+      <button class="btn-close" onclick="closeModal()">&#10005;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<script>
+var currentTab = 'dashboard';
+var usuarios = [];
+
+function goTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById('sec-'+tab).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(function(t,i){
+    var tabs = ['dashboard','mesa','correspondencia','mensajes','plantillas'];
+    t.classList.toggle('active', tabs[i]===tab);
+  });
+  if (tab==='dashboard') loadDashboard();
+  else if (tab==='mesa') loadMesa();
+  else if (tab==='correspondencia') loadCorr();
+  else if (tab==='mensajes') loadMensajes();
+  else if (tab==='plantillas') loadPlantillas();
+}
+
+function H(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function estadoTag(e) {
+  var map = {'Recibido':'tag-rec','En proceso':'tag-proc','Atendido':'tag-aten','Archivado':'tag-arch',
+             'Pendiente':'tag-pend','Leído':'tag-leido','Borrador':'tag-borr','Enviado':'tag-env','Confirmado':'tag-aten'};
+  return '<span class="estado-tag '+(map[e]||'tag-arch')+'">'+H(e)+'</span>';
+}
+function urgTag(u){
+  return '<span class="urg-tag '+(u==='Urgente'?'urg-urgente':'urg-normal')+'">'+H(u)+'</span>';
+}
+
+// ── DASHBOARD ──
+function loadDashboard() {
+  fetch('/api/dashboard').then(function(r){return r.json();}).then(function(d){
+    document.getElementById('statsRow').innerHTML =
+      stat(d.mp_pendientes,'Documentos Pendientes','pendiente') +
+      stat(d.mp_urgentes,'Documentos Urgentes','urgente') +
+      stat(d.msg_pendientes,'Mensajes Sin Atender','urgente') +
+      stat(d.mp_total,'Total Mesa de Partes','ok') +
+      stat(d.cs_total,'Correspondencia Enviada','ok') +
+      stat(d.msg_urgentes,'Mensajes Urgentes','urgente');
+
+    var badge = document.getElementById('badgeMsg');
+    if (d.msg_pendientes > 0) { badge.style.display=''; badge.textContent=d.msg_pendientes; }
+    else badge.style.display='none';
+
+    document.getElementById('listMP').innerHTML = d.recientes_mp.length ?
+      d.recientes_mp.map(function(r){
+        return '<div class="item-row"><div class="item-dot '+(r.urgencia==='Urgente'?'dot-urgente':'dot-normal')+'"></div>'+
+          '<div class="item-info"><div class="item-num">'+H(r.numero)+'</div>'+
+          '<div class="item-asunto">'+H(r.asunto)+'</div>'+
+          '<div class="item-sub">'+H(r.remitente)+' · '+H(r.fecha)+'</div></div>'+
+          estadoTag(r.estado)+'</div>';
+      }).join('') : '<div style="font-size:12px;color:var(--mu);padding:12px;">No hay documentos recientes.</div>';
+
+    document.getElementById('listMsg').innerHTML = d.recientes_msg.length ?
+      d.recientes_msg.map(function(r){
+        return '<div class="item-row"><div class="item-dot '+(r.urgencia==='Urgente'?'dot-urgente':'dot-normal')+'"></div>'+
+          '<div class="item-info"><div class="item-asunto">'+H(r.asunto)+'</div>'+
+          '<div class="item-sub">De: '+H(r.de_quien)+' → '+H(r.para_nombre)+' · '+H(r.fecha)+' '+H(r.hora)+'</div></div>'+
+          estadoTag(r.estado)+'</div>';
+      }).join('') : '<div style="font-size:12px;color:var(--mu);padding:12px;">No hay mensajes recientes.</div>';
+  });
+}
+
+function stat(num,label,cls){
+  return '<div class="stat '+cls+'"><div class="stat-num">'+num+'</div><div class="stat-label">'+label+'</div></div>';
+}
+
+// ── MESA DE PARTES ──
+function loadMesa() {
+  var q = document.getElementById('mpBuscar').value;
+  var estado = document.getElementById('mpEstado').value;
+  var urgencia = document.getElementById('mpUrgencia').value;
+  fetch('/api/mesa?q='+encodeURIComponent(q)+'&estado='+encodeURIComponent(estado)+'&urgencia='+encodeURIComponent(urgencia))
+    .then(function(r){return r.json();}).then(function(data){
+    document.getElementById('mesaBody').innerHTML = data.map(function(r){
+      return '<tr onclick="openMesaDetail('+r.id+')">' +
+        '<td class="mono">'+H(r.numero)+'</td>'+
+        '<td>'+H(r.fecha)+'</td>'+
+        '<td>'+H(r.remitente)+'</td>'+
+        '<td>'+H(r.tipo)+'</td>'+
+        '<td class="asunto" title="'+H(r.asunto)+'">'+H(r.asunto)+'</td>'+
+        '<td>'+H(r.destinatario_nombre||'–')+'</td>'+
+        '<td>'+urgTag(r.urgencia)+'</td>'+
+        '<td>'+estadoTag(r.estado)+'</td>'+
+      '</tr>';
+    }).join('');
+    document.getElementById('mesaFooter').textContent = data.length + ' documentos';
+  });
+}
+
+function openMesaForm() {
+  document.getElementById('modalTitle').textContent = 'Registrar documento recibido';
+  document.getElementById('modalBody').innerHTML =
+    '<div class="field-row">'+
+    field('fecha','Fecha','date',today())+
+    field('tipo','Tipo','select','',['Oficio','Carta','Memorándum','Circular','Solicitud','Factura','Informe','Otro'])+
+    '</div>'+
+    field('remitente','Remitente / Institución que envía','text','','','full')+
+    field('asunto','Asunto','text','','','full')+
+    '<div class="field-row">'+
+    fieldSelect('destinatario','Para (destinatario interno)')+
+    field('urgencia','Urgencia','select','Normal',['Normal','Urgente'])+
+    '</div>'+
+    field('observaciones','Observaciones','textarea','','','full');
+  document.getElementById('modalFooter').innerHTML =
+    '<button class="btn btn-sec" onclick="closeModal()">Cancelar</button>'+
+    '<button class="btn btn-suc" onclick="saveMesa()">&#10003; Registrar</button>';
+  openModal();
+}
+
+function openMesaDetail(id) {
+  fetch('/api/mesa?q=').then(function(r){return r.json();}).then(function(data){
+    var r = data.find(function(x){return x.id===id;});
+    if (!r) return;
+    document.getElementById('modalTitle').textContent = r.numero + ' — ' + r.tipo;
+    document.getElementById('modalBody').innerHTML =
+      '<div class="field-row">'+fv('Número',r.numero)+fv('Fecha',r.fecha)+'</div>'+
+      '<div class="field-row">'+fv('Remitente',r.remitente)+fv('Tipo',r.tipo)+'</div>'+
+      fv('Asunto',r.asunto,'full')+
+      fv('Observaciones',r.observaciones||'–','full')+
+      '<div class="section-sep" style="margin-top:4px;">Actualizar estado</div>'+
+      '<div class="field-row">'+
+      '<div class="field"><label>Destinatario</label>'+fieldSelectInline('detDest',r.destinatario_nombre)+'</div>'+
+      '<div class="field"><label>Estado</label><select id="detEstado" class="field-edit">'+ 
+      ['Recibido','En proceso','Atendido','Archivado'].map(function(e){ return '<option'+(r.estado===e?' selected':'')+'>'+e+'</option>'; }).join('')+
+      '</select></div></div>'+
+      '<div class="field full"><label>Observaciones adicionales</label><textarea id="detObs">'+H(r.observaciones||'')+'</textarea></div>';
+    document.getElementById('modalFooter').innerHTML =
+      '<button class="btn btn-sec" onclick="closeModal()">Cerrar</button>'+
+      '<button class="btn btn-pri" onclick="updateMesa('+id+')">Actualizar</button>';
+    openModal();
+  });
+}
+
+function saveMesa() {
+  var data = {
+    fecha: document.getElementById('f_fecha').value,
+    tipo: document.getElementById('f_tipo').value,
+    remitente: document.getElementById('f_remitente').value,
+    asunto: document.getElementById('f_asunto').value,
+    destinatario: document.getElementById('f_destinatario').value,
+    urgencia: document.getElementById('f_urgencia').value,
+    observaciones: document.getElementById('f_observaciones').value
+  };
+  if (!data.remitente||!data.asunto) { alert('Completa los campos obligatorios.'); return; }
+  fetch('/api/mesa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+    .then(function(r){return r.json();}).then(function(d){
+      if (d.ok) { closeModal(); loadMesa(); loadDashboard(); }
+    });
+}
+
+function updateMesa(id) {
+  var data = {
+    estado: document.getElementById('detEstado').value,
+    destinatario: document.getElementById('detDest').value,
+    observaciones: document.getElementById('detObs').value
+  };
+  fetch('/api/mesa/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+    .then(function(){closeModal();loadMesa();loadDashboard();});
+}
+
+// ── CORRESPONDENCIA ──
+function loadCorr() {
+  var q = document.getElementById('csBuscar').value;
+  var estado = document.getElementById('csEstado').value;
+  fetch('/api/correspondencia?q='+encodeURIComponent(q)+'&estado='+encodeURIComponent(estado))
+    .then(function(r){return r.json();}).then(function(data){
+    document.getElementById('corrBody').innerHTML = data.map(function(r){
+      return '<tr onclick="openCorrDetail('+r.id+')">' +
+        '<td class="mono">'+H(r.numero)+'</td>'+
+        '<td>'+H(r.fecha)+'</td>'+
+        '<td>'+H(r.destinatario)+'</td>'+
+        '<td>'+H(r.tipo)+'</td>'+
+        '<td class="asunto" title="'+H(r.asunto)+'">'+H(r.asunto)+'</td>'+
+        '<td>'+H(r.medio)+'</td>'+
+        '<td>'+estadoTag(r.estado)+'</td>'+
+      '</tr>';
+    }).join('');
+    document.getElementById('corrFooter').textContent = data.length + ' documentos';
+  });
+}
+
+function openCorrForm() {
+  document.getElementById('modalTitle').textContent = 'Registrar correspondencia saliente';
+  document.getElementById('modalBody').innerHTML =
+    '<div class="field-row">'+
+    field('fecha','Fecha','date',today())+
+    field('tipo','Tipo','select','',['Oficio','Carta','Memorándum','Circular','Nota','Informe','Otro'])+
+    '</div>'+
+    field('destinatario','Destinatario / Institución','text','','','full')+
+    field('asunto','Asunto','text','','','full')+
+    '<div class="field-row">'+
+    field('medio','Medio de envío','select','Físico',['Físico','Email','WhatsApp','Courier','Otro'])+
+    field('estado','Estado','select','Borrador',['Borrador','Enviado','Confirmado'])+
+    '</div>'+
+    field('contenido','Resumen / Contenido','textarea','','','full')+
+    field('observaciones','Observaciones','textarea','','','full');
+  document.getElementById('modalFooter').innerHTML =
+    '<button class="btn btn-sec" onclick="closeModal()">Cancelar</button>'+
+    '<button class="btn btn-suc" onclick="saveCorr()">&#10003; Registrar</button>';
+  openModal();
+}
+
+function openCorrDetail(id) {
+  fetch('/api/correspondencia').then(function(r){return r.json();}).then(function(data){
+    var r = data.find(function(x){return x.id===id;});
+    if (!r) return;
+    document.getElementById('modalTitle').textContent = r.numero + ' — ' + r.tipo;
+    document.getElementById('modalBody').innerHTML =
+      '<div class="field-row">'+fv('Número',r.numero)+fv('Fecha',r.fecha)+'</div>'+
+      '<div class="field-row">'+fv('Destinatario',r.destinatario)+fv('Medio',r.medio)+'</div>'+
+      fv('Asunto',r.asunto,'full')+
+      (r.contenido?fv('Contenido',r.contenido,'full'):'')+
+      '<div class="section-sep" style="margin-top:4px;">Actualizar</div>'+
+      '<div class="field"><label>Estado</label><select id="csDetEstado">'+
+      ['Borrador','Enviado','Confirmado'].map(function(e){return '<option'+(r.estado===e?' selected':'')+'>'+e+'</option>';}).join('')+
+      '</select></div>'+
+      '<div class="field full"><label>Observaciones</label><textarea id="csDetObs">'+H(r.observaciones||'')+'</textarea></div>';
+    document.getElementById('modalFooter').innerHTML =
+      '<button class="btn btn-sec" onclick="closeModal()">Cerrar</button>'+
+      '<button class="btn btn-pri" onclick="updateCorr('+id+')">Actualizar</button>';
+    openModal();
+  });
+}
+
+function saveCorr() {
+  var data = {
+    fecha:document.getElementById('f_fecha').value, tipo:document.getElementById('f_tipo').value,
+    destinatario:document.getElementById('f_destinatario').value, asunto:document.getElementById('f_asunto').value,
+    medio:document.getElementById('f_medio').value, estado:document.getElementById('f_estado').value,
+    contenido:document.getElementById('f_contenido').value, observaciones:document.getElementById('f_observaciones').value
+  };
+  if (!data.destinatario||!data.asunto){alert('Completa los campos obligatorios.');return;}
+  fetch('/api/correspondencia',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+    .then(function(r){return r.json();}).then(function(d){if(d.ok){closeModal();loadCorr();loadDashboard();}});
+}
+
+function updateCorr(id) {
+  fetch('/api/correspondencia/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({estado:document.getElementById('csDetEstado').value,observaciones:document.getElementById('csDetObs').value})})
+    .then(function(){closeModal();loadCorr();});
+}
+
+// ── MENSAJES ──
+function loadMensajes() {
+  var estado = document.getElementById('msgEstado').value;
+  var para = document.getElementById('msgPara').value;
+  fetch('/api/mensajes?estado='+encodeURIComponent(estado)+'&para='+encodeURIComponent(para))
+    .then(function(r){return r.json();}).then(function(data){
+    var pendientes = data.filter(function(r){return r.estado==='Pendiente';}).length;
+    var badge = document.getElementById('badgeMsg');
+    if (pendientes>0){badge.style.display='';badge.textContent=pendientes;}else badge.style.display='none';
+
+    document.getElementById('msgBody').innerHTML = data.map(function(r){
+      return '<tr style="'+(r.urgencia==='Urgente'?'background:#fff8f8;':'')+'" onclick="openMsgDetail('+r.id+')">' +
+        '<td>'+H(r.fecha)+' '+H(r.hora)+'</td>'+
+        '<td><strong>'+H(r.de_quien)+'</strong>'+(r.contacto?'<br><span style="font-size:10px;color:var(--mu);">'+H(r.contacto)+'</span>':'')+'</td>'+
+        '<td>'+H(r.para_nombre)+'</td>'+
+        '<td class="asunto" title="'+H(r.asunto)+'">'+H(r.asunto)+'</td>'+
+        '<td>'+urgTag(r.urgencia)+'</td>'+
+        '<td>'+estadoTag(r.estado)+'</td>'+
+        '<td style="white-space:nowrap;">'+
+        (r.estado==='Pendiente'?'<button class="btn btn-pri" style="padding:3px 8px;font-size:10.5px;" onclick="event.stopPropagation();marcarLeido('+r.id+')">Leído</button> ':'')+
+        (r.estado!=='Atendido'?'<button class="btn btn-suc" style="padding:3px 8px;font-size:10.5px;" onclick="event.stopPropagation();marcarAtendido('+r.id+')">Atendido</button>':'')+
+        '</td>'+
+      '</tr>';
+    }).join('');
+    document.getElementById('msgFooter').textContent = data.length + ' mensajes';
+  });
+}
+
+function initMsgPara() {
+  fetch('/api/usuarios').then(function(r){return r.json();}).then(function(data){
+    usuarios = data;
+    var sel = document.getElementById('msgPara');
+    data.forEach(function(u){ sel.innerHTML += '<option value="'+H(u.nombre)+'">'+H(u.nombre)+'</option>'; });
+  });
+}
+
+function openMsgForm() {
+  document.getElementById('modalTitle').textContent = 'Registrar mensaje / recado';
+  var usuariosOpts = usuarios.map(function(u){return '<option value="'+H(u.nombre)+'">'+H(u.nombre)+' ('+H(u.cargo)+')</option>';}).join('');
+  document.getElementById('modalBody').innerHTML =
+    '<div class="field-row">'+
+    field('de_quien','De (nombre de quien llama/visita)','text','','','full')+
+    '</div>'+
+    field('contacto','Teléfono / Contacto (opcional)','text','','','full')+
+    '<div class="field-row">'+
+    '<div class="field"><label>Para</label><select id="f_para_nombre"><option value="">Seleccionar...</option>'+usuariosOpts+'</select></div>'+
+    field('urgencia','Urgencia','select','Normal',['Normal','Urgente'])+
+    '</div>'+
+    field('asunto','Asunto del mensaje','text','','','full')+
+    field('mensaje','Mensaje completo','textarea','','','full');
+  document.getElementById('modalFooter').innerHTML =
+    '<button class="btn btn-sec" onclick="closeModal()">Cancelar</button>'+
+    '<button class="btn btn-suc" onclick="saveMsg()">&#10003; Registrar mensaje</button>';
+  openModal();
+}
+
+function openMsgDetail(id) {
+  fetch('/api/mensajes').then(function(r){return r.json();}).then(function(data){
+    var r = data.find(function(x){return x.id===id;});
+    if (!r) return;
+    document.getElementById('modalTitle').textContent = 'Mensaje para ' + r.para_nombre;
+    document.getElementById('modalBody').innerHTML =
+      '<div class="field-row">'+fv('De',r.de_quien+(r.contacto?' — '+r.contacto:''))+fv('Para',r.para_nombre)+'</div>'+
+      '<div class="field-row">'+fv('Fecha/Hora',r.fecha+' '+r.hora)+fv('Urgencia',urgTag(r.urgencia))+'</div>'+
+      fv('Asunto',r.asunto,'full')+
+      fv('Mensaje',r.mensaje,'full')+
+      fv('Estado',estadoTag(r.estado));
+    document.getElementById('modalFooter').innerHTML =
+      '<button class="btn btn-sec" onclick="closeModal()">Cerrar</button>'+
+      (r.estado==='Pendiente'?'<button class="btn btn-pri" onclick="marcarLeido('+r.id+');closeModal();">Marcar como leído</button>':'')+
+      (r.estado!=='Atendido'?'<button class="btn btn-suc" onclick="marcarAtendido('+r.id+');closeModal();">Marcar atendido</button>':'');
+    openModal();
+  });
+}
+
+function saveMsg() {
+  var data = {
+    de_quien:document.getElementById('f_de_quien').value,
+    contacto:document.getElementById('f_contacto').value,
+    para_nombre:document.getElementById('f_para_nombre').value,
+    urgencia:document.getElementById('f_urgencia').value,
+    asunto:document.getElementById('f_asunto').value,
+    mensaje:document.getElementById('f_mensaje').value
+  };
+  if (!data.de_quien||!data.para_nombre||!data.asunto||!data.mensaje){alert('Completa los campos obligatorios.');return;}
+  fetch('/api/mensajes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+    .then(function(r){return r.json();}).then(function(d){if(d.ok){closeModal();loadMensajes();}});
+}
+
+function marcarLeido(id){
+  fetch('/api/mensajes/'+id+'/leer',{method:'PUT'}).then(function(){loadMensajes();});
+}
+function marcarAtendido(id){
+  fetch('/api/mensajes/'+id+'/atender',{method:'PUT'}).then(function(){loadMensajes();});
+}
+
+// ── PLANTILLAS ──
+function loadPlantillas() {
+  fetch('/api/plantillas').then(function(r){return r.json();}).then(function(data){
+    document.getElementById('plantillasList').innerHTML =
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;">' +
+      data.map(function(p){
+        return '<div class="panel"><div class="panel-title">'+H(p.nombre)+'</div>'+
+          '<div class="plantilla-preview">'+H(p.contenido)+'</div>'+
+          '<button class="btn btn-pri" style="margin-top:10px;width:100%;" onclick="usarPlantilla('+p.id+')">Usar esta plantilla</button>'+
+        '</div>';
+      }).join('')+'</div>';
+  });
+}
+
+function usarPlantilla(id) {
+  fetch('/api/plantillas').then(function(r){return r.json();}).then(function(data){
+    var p = data.find(function(x){return x.id===id;});
+    if (!p) return;
+    document.getElementById('modalTitle').textContent = p.nombre;
+    var campos = (p.contenido.match(/\[([^\]]+)\]/g)||[]).filter(function(v,i,a){return a.indexOf(v)===i;});
+    var camposHtml = campos.map(function(c){
+      var id = 'tc_'+c.replace(/[^a-z0-9]/gi,'_');
+      return '<div class="field full"><label>'+H(c)+'</label><input id="'+id+'" type="text" placeholder="Escribir '+H(c)+'..."></div>';
+    }).join('');
+    document.getElementById('modalBody').innerHTML =
+      '<div style="font-size:11.5px;color:var(--mu);margin-bottom:12px;">Completa los campos para generar el documento.</div>'+
+      '<div class="field-row">'+camposHtml+'</div>'+
+      '<div class="section-sep">Vista previa</div>'+
+      '<div class="plantilla-preview" id="preview">'+H(p.contenido)+'</div>';
+
+    campos.forEach(function(c){
+      var iid = 'tc_'+c.replace(/[^a-z0-9]/gi,'_');
+      var el = document.getElementById(iid);
+      if (el) el.addEventListener('input', function(){ actualizarPreview(p.contenido, campos); });
+    });
+
+    document.getElementById('modalFooter').innerHTML =
+      '<button class="btn btn-sec" onclick="closeModal()">Cerrar</button>'+
+      '<button class="btn btn-suc" onclick="copiarPlantilla()">&#128203; Copiar texto</button>';
+    openModal();
+  });
+}
+
+function actualizarPreview(tpl, campos) {
+  var txt = tpl;
+  campos.forEach(function(c){
+    var iid = 'tc_'+c.replace(/[^a-z0-9]/gi,'_');
+    var el = document.getElementById(iid);
+    if (el) txt = txt.split(c).join(el.value||c);
+  });
+  document.getElementById('preview').textContent = txt;
+}
+
+function copiarPlantilla() {
+  var txt = document.getElementById('preview').textContent;
+  navigator.clipboard.writeText(txt).then(function(){
+    alert('Texto copiado al portapapeles.');
+  });
+}
+
+// ── HELPERS ──
+function field(id, label, type, val, opts, full) {
+  var cls = 'field'+(full?' full':'');
+  var input = '';
+  if (type==='select') {
+    var optArr = Array.isArray(opts) ? opts : [];
+    input = '<select id="f_'+id+'">'+optArr.map(function(o){return '<option'+(o===val?' selected':'')+'>'+H(o)+'</option>';}).join('')+'</select>';
+  } else if (type==='textarea') {
+    input = '<textarea id="f_'+id+'">'+H(val||'')+'</textarea>';
+  } else {
+    input = '<input id="f_'+id+'" type="'+type+'" value="'+H(val||'')+'">';
+  }
+  return '<div class="'+cls+'"><label>'+label+'</label>'+input+'</div>';
+}
+
+function fieldSelect(id, label) {
+  var opts = usuarios.map(function(u){return '<option value="'+H(u.nombre)+'">'+H(u.nombre)+'</option>';}).join('');
+  return '<div class="field"><label>'+label+'</label><select id="f_'+id+'"><option value="">Sin asignar</option>'+opts+'</select></div>';
+}
+
+function fieldSelectInline(id, selected) {
+  var opts = usuarios.map(function(u){return '<option'+(u.nombre===selected?' selected':'')+' value="'+H(u.nombre)+'">'+H(u.nombre)+'</option>';}).join('');
+  return '<select id="'+id+'"><option value="">Sin asignar</option>'+opts+'</select>';
+}
+
+function fv(label, val, full) {
+  return '<div class="field'+(full?' full':'')+'"><label>'+label+'</label><div class="field-val">'+val+'</div></div>';
+}
+
+function today() {
+  return new Date().toISOString().slice(0,10);
+}
+
+function openModal() { document.getElementById('modalBg').classList.add('open'); }
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+// Cerrar modal al hacer clic fuera
+document.getElementById('modalBg').addEventListener('click', function(e){
+  if (e.target === this) closeModal();
+});
+
+// ── INIT ──
+fetch('/api/usuarios').then(function(r){return r.json();}).then(function(data){
+  usuarios = data;
+  var sel = document.getElementById('msgPara');
+  data.forEach(function(u){ sel.innerHTML += '<option value="'+H(u.nombre)+'">'+H(u.nombre)+'</option>'; });
+});
+loadDashboard();
+</script>
+</body>
+</html>
